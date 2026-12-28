@@ -52,4 +52,5 @@ Run from `app/`: `npx expo start`, `npm test`, `npx @expo/agent-cli typecheck`, 
 5. Prescription check (built; not yet checked on the phone or with a real AI key)
 6. Gaps before the full check (built; not yet checked on the phone)
    - Alert fixes and a dev test alert, scan sign-in check and limits (counted in server memory), blurred-photo warning (threshold not measured), "Prescribed for one person?" label, privacy tick at sign-up.
-   - Not done: Google sign-in (needs a native build), App Check, a server database, pharmacist sign-off, the trial.
+   - Google sign-in (built; needs credentials and a development build, not yet tried; see README.md).
+   - Not done: App Check, a server database, pharmacist sign-off, the trial.

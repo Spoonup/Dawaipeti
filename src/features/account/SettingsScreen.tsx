@@ -1,29 +1,54 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { deleteUser, EmailAuthProvider, reauthenticateWithCredential, signOut } from 'firebase/auth';
+import { deleteUser, EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, signOut } from 'firebase/auth';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { card, color, font, type } from '@/core/theme';
 import { sendTestAlert, setReminder, turnOnAlerts, useReminders } from '@/features/alerts/alerts';
 import { clearMedicines } from '@/features/medicines/store';
-import { Button, Field, Page, RoundButton, SwitchRow } from '@/shared/ui';
+import { BackHeader, Button, ErrorText, Field, Page, SwitchRow } from '@/shared/ui';
 
-import { useSession } from './session';
+import { googleIdToken, googleSignOut, googleUnavailable } from './google';
+import { consentKey, useSession } from './session';
+import { untilDone } from './untilDone';
 import { useSubmit } from './useSubmit';
+
+const askToClearAgain = () =>
+  new Promise<void>((again) =>
+    Alert.alert('Your medicines are still on this phone',
+      'Your account was deleted, but we couldn’t remove the medicines and photos. Please try again.',
+      [{ text: 'Try again', onPress: () => again() }], { cancelable: false }));
 
 export function SettingsScreen() {
   const { user } = useSession();
   const [password, setPassword] = useState('');
-  const { busy, error, submit } = useSubmit();
+  const { busy, error, setError, submit } = useSubmit();
+  // Google accounts have no password, so they confirm by choosing their Google account again.
+  const google = !!user && !user.providerData.some((p) => p.providerId === 'password');
 
   // Medicines and photos live on this phone only, so they are wiped here once the account is gone.
-  const remove = () =>
+  function remove() {
+    const reason = google ? googleUnavailable() : '';
+    if (reason) return setError(reason);
     submit(async () => {
       if (!user?.email) return;
-      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+      let credential;
+      if (google) {
+        const token = await googleIdToken();
+        if (!token) return;
+        credential = GoogleAuthProvider.credential(token);
+      } else {
+        credential = EmailAuthProvider.credential(user.email, password);
+      }
+      await reauthenticateWithCredential(user, credential);
       await deleteUser(user);
-      await clearMedicines();
+      // The account is gone and this screen with it, so a failure here needs an alert, not `error`.
+      await untilDone(clearMedicines, askToClearAgain);
+      await googleSignOut();
+      await AsyncStorage.removeItem(consentKey(user.uid)).catch(() => {});
     });
+  }
 
   const confirmDelete = () =>
     Alert.alert('Delete your account?', 'This cannot be undone.', [
@@ -33,10 +58,7 @@ export function SettingsScreen() {
 
   const header = (
     <>
-      <View style={s.row}>
-        <RoundButton icon="back" label="Back" onPress={() => router.back()} />
-        <Text accessibilityRole="header" style={[type.heading, s.onDark]}>Settings</Text>
-      </View>
+      <BackHeader title="Settings" onBack={() => router.back()} />
       <View style={s.row}>
         <View style={s.avatar}>
           <Text style={s.initial}>{(user?.email ?? 'D')[0].toUpperCase()}</Text>
@@ -49,11 +71,22 @@ export function SettingsScreen() {
   return (
     <Page heroHeight={232} header={header} sheet={color.bg}>
       <Reminders />
-      <Button title="Log out" variant="outline" disabled={busy} onPress={() => submit((a) => signOut(a))} />
+      <Button title="Log out" variant="outline" disabled={busy} onPress={() => submit(async (a) => {
+        await googleSignOut();
+        await signOut(a);
+      })} />
       <View style={s.card}>
-        <Field label="Password, to delete your account" value={password} onChangeText={setPassword}
-          secureTextEntry autoComplete="current-password" error={error} />
-        <Button title="Delete my account" variant="danger" disabled={busy || !password} onPress={confirmDelete} />
+        {google ? (
+          <>
+            <Text style={type.body}>To delete your account, you’ll choose your Google account once more.</Text>
+            {!!error && <ErrorText>{error}</ErrorText>}
+          </>
+        ) : (
+          <Field label="Password, to delete your account" value={password} onChangeText={setPassword}
+            secureTextEntry autoComplete="current-password" error={error} />
+        )}
+        <Button title="Delete my account" variant="danger" disabled={busy || (!google && !password)}
+          onPress={confirmDelete} />
       </View>
     </Page>
   );

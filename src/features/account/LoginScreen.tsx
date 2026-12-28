@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { color, font, type } from '@/core/theme';
 import { Button, Field, FooterLink, Logo, Page } from '@/shared/ui';
 
+import { GoogleButton, Or } from './GoogleButton';
 import { useSubmit } from './useSubmit';
 
 export function LoginScreen() {
@@ -26,6 +27,8 @@ export function LoginScreen() {
       </Pressable>
       <Button title="Log in" disabled={busy || !email || !password}
         onPress={() => submit((a) => signInWithEmailAndPassword(a, email.trim(), password))} />
+      <Or />
+      <GoogleButton />
       <FooterLink text="New here?" link="Create an account" onPress={() => router.replace('/sign-up')} />
     </Page>
   );
