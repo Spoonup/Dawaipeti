@@ -40,9 +40,9 @@ async function shrink(uri: string, width: number, height: number): Promise<Photo
 async function isBlurred({ uri }: Photo) {
   try {
     const image = await ImageManipulator.manipulate(uri).resize({ width: 640 }).renderAsync();
-    const small = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.9, base64: true });
-    new File(small.uri).delete();
-    const bytes = Uint8Array.from(atob(small.base64!), (c) => c.charCodeAt(0));
+    const small = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.9 });
+    const file = new File(small.uri);
+    const bytes = await file.bytes().finally(() => file.delete());
     const { data, width, height } = decode(bytes, { useTArray: true });
     return sharpness(data, width, height) < BLUR_BELOW;
   } catch {

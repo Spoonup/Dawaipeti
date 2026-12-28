@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { card, color, type } from '@/core/theme';
-import { Button, Field, Page, RoundButton } from '@/shared/ui';
+import { BackHeader, Button, ErrorText, Field, Page } from '@/shared/ui';
 
 import type { Line } from './compare';
 
@@ -36,12 +36,7 @@ export function NamesStep({ lines, photos, onCompare, onDiscard }: Props) {
 
   return (
     <Page sheet={color.bg}
-      header={
-        <View style={s.header}>
-          <RoundButton icon="back" label="Discard" onPress={discard} />
-          <Text accessibilityRole="header" style={[type.heading, s.title]}>Is this right?</Text>
-        </View>
-      }>
+      header={<BackHeader title="Is this right?" label="Discard" onBack={discard} />}>
       <Text style={type.body}>Check every name against your prescription.</Text>
       {photos.map((uri) => (
         <Image key={uri} source={{ uri }} style={s.photo} contentFit="contain"
@@ -63,7 +58,7 @@ export function NamesStep({ lines, photos, onCompare, onDiscard }: Props) {
       ))}
       <Button title="Add a line" variant="soft" onPress={() => setItems([...items, blankLine(nextKey.current++)])} />
       {tried && invalid && (
-        <Text style={[type.small, { color: color.danger }]}>Check the fields in red.</Text>
+        <ErrorText>Check the fields in red.</ErrorText>
       )}
       <Button title="Yes, compare" disabled={!items.length}
         onPress={() => {
@@ -76,8 +71,6 @@ export function NamesStep({ lines, photos, onCompare, onDiscard }: Props) {
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  title: { flex: 1, color: color.surface },
   photo: { width: '100%', height: 320, borderRadius: 18, backgroundColor: color.mint },
   card: { ...card, padding: 14, gap: 12 },
   unsure: { backgroundColor: color.soonBg },

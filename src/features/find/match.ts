@@ -100,14 +100,14 @@ const form = '(?:tablets?|tabs?|capsules?|pills?)';
 /** A typed line such as "I took 2 Dolo". Anything it is not sure of comes back as null. */
 export function parseUpdate(text: string): Update {
   const line = text.toLowerCase().replace(/’/g, "'").replace(/[,!?;:]|\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim()
-    .replace(/ (please )?(remove|delete) it$/, '')
+    .replace(/^i've /, 'i have ').replace(/ (please )?(removed?|deleted?) it$/, '')
     .replace(/( (today|tonight|yesterday|now|just now|this (morning|afternoon|evening)))+$/, '');
   const tidy = (name: string) => name.replace(/^(of )?((the|my) )?/, '').replace(new RegExp(` ${form}$`), '');
 
-  const gone = /^(?:please |i )?(?:have )?(?:remove|delete|threw (?:away |out )?|thrown (?:away |out )?|can ?not find|can'?t find) ?(.+?)(?: away| out)?$/.exec(line);
+  const gone = /^(?:please |i )?(?:have )?(?:removed?|deleted?|threw(?: away| out)?|thrown(?: away| out)?|can ?not find|can'?t find) (.+?)(?: away| out)?$/.exec(line);
   if (gone) return { action: 'remove', name: tidy(gone[1].trim()) };
 
-  const took = /^(?:i )?(?:have |just )?(?:took|taken|used|had) (.+)$/.exec(line.replace(/^i've /, 'i have '));
+  const took = /^(?:i )?(?:have |just )?(?:took|taken|used|had) (.+)$/.exec(line);
   if (!took) return null;
   const rest = took[1];
   // The number comes first ("2 Dolo"), or last with its unit ("Dolo 650 2 tablets").

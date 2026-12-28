@@ -45,13 +45,11 @@ export function parseExpiry(text: string) {
   return Number(month) >= 1 && Number(month) <= 12 ? `${year}-${month}` : null;
 }
 
-const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
-  'October', 'November', 'December'];
-
-export function expiryText(expiry: string | null) {
+/** "August 2027", or "Aug 2027" when short. */
+export function expiryText(expiry: string | null, month: 'long' | 'short' = 'long') {
   if (!expiry) return 'No expiry date';
-  const [year, month] = expiry.split('-').map(Number);
-  return `${months[month - 1]} ${year}`;
+  const [year, m] = expiry.split('-').map(Number);
+  return new Date(year, m - 1).toLocaleDateString('en-US', { month, year: 'numeric' });
 }
 
 export type Status = 'ok' | 'soon' | 'expired' | 'none';

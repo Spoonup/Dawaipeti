@@ -7,7 +7,7 @@ import { blankDraft, type Draft, draftErrors, expiryText, parseExpiry, statusOf,
 import { MedicineFields } from '@/features/medicines/MedicineFields';
 import { StatusPill, UsedFor } from '@/features/medicines/parts';
 import { addMedicines } from '@/features/medicines/store';
-import { Button, Page, RoundButton } from '@/shared/ui';
+import { BackHeader, Button, ErrorText, Page, Warning } from '@/shared/ui';
 
 export type Item = {
   key: number;
@@ -51,13 +51,9 @@ export function CheckStep({ found, unread, onSaved, onDiscard }: Props) {
   return (
     <Page sheet={color.bg}
       header={
-        <View style={s.header}>
-          <RoundButton icon="back" label="Discard" onPress={discard} />
-          <Text accessibilityRole="header" style={[type.heading, s.title]}>
-            {scanned ? `We found ${found.length === 1 ? '1 medicine' : `${found.length} medicines`}`
-              : items.length === 1 ? 'Check this medicine' : `Check ${items.length} medicines`}
-          </Text>
-        </View>
+        <BackHeader label="Discard" onBack={discard} titleStyle={s.title}
+          title={scanned ? `We found ${found.length === 1 ? '1 medicine' : `${found.length} medicines`}`
+            : items.length === 1 ? 'Check this medicine' : `Check ${items.length} medicines`} />
       }>
       <Text style={type.body}>Compare each one with the label and correct anything wrong.</Text>
       {unread > 0 && (
@@ -73,9 +69,7 @@ export function CheckStep({ found, unread, onSaved, onDiscard }: Props) {
             {item.photoUri && <Image source={{ uri: item.photoUri }} style={s.photo} contentFit="contain" />}
             {(expiry || item.draft.noExpiry) && <StatusPill status={status} />}
             {status === 'expired' && (
-              <Text style={[type.body, s.warn]}>
-                {`It expired in ${expiryText(expiry)}. Please throw it away.`}
-              </Text>
+              <Warning>{`It expired in ${expiryText(expiry)}. Please throw it away.`}</Warning>
             )}
             <MedicineFields value={item.draft} unclear={item.unclear}
               errors={tried ? draftErrors(item.draft) : undefined}
@@ -89,7 +83,7 @@ export function CheckStep({ found, unread, onSaved, onDiscard }: Props) {
       <Button title="Add another by hand" variant="soft"
         onPress={() => setItems([...items, { key: nextKey.current++, draft: blankDraft }])} />
       {tried && invalid > 0 && (
-        <Text style={[type.small, { color: color.danger }]}>Some details are missing. Check the fields in red.</Text>
+        <ErrorText>Some details are missing. Check the fields in red.</ErrorText>
       )}
       <Button title="Save to my peti" disabled={saving || !items.length} onPress={save} />
       <Button title="Discard" variant="link" disabled={saving} onPress={discard} />
@@ -98,9 +92,7 @@ export function CheckStep({ found, unread, onSaved, onDiscard }: Props) {
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  title: { flex: 1, color: color.surface, fontSize: 27, lineHeight: 31 },
-  warn: { backgroundColor: color.peach, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
+  title: { fontSize: 27, lineHeight: 31 },
   card: { ...card, padding: 14, gap: 12 },
   photo: { width: '100%', height: 160, borderRadius: 18, backgroundColor: color.mint },
 });

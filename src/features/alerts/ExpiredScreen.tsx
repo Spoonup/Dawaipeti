@@ -1,12 +1,12 @@
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Alert, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { card, color, font, TAB_BAR_SPACE, type } from '@/core/theme';
+import { card, color, TAB_BAR_SPACE, type } from '@/core/theme';
 import { expiryText, type Medicine, soonText, statusOf } from '@/features/medicines/medicine';
-import { StatusPill, Thumb } from '@/features/medicines/parts';
+import { MedicineRow, StatusPill } from '@/features/medicines/parts';
 import { removeMedicine, useMedicines } from '@/features/medicines/store';
 import { shortUse, usesOf } from '@/features/medicines/uses';
 import { Button, EmptyState, Page } from '@/shared/ui';
@@ -126,15 +126,11 @@ function Row({ medicine: m, height, text, pill }: {
   pill: React.ReactNode;
 }) {
   return (
-    <Pressable accessibilityRole="button" style={s.row}
+    <MedicineRow medicine={m} height={height} nameSize={21}
       onPress={() => router.push({ pathname: '/medicine/[id]', params: { id: m.id } })}>
-      <View style={{ width: height }}><Thumb medicine={m} height={height} /></View>
-      <View style={s.details}>
-        <Text numberOfLines={3} style={s.name}>{m.name}</Text>
-        {!!text && <Text numberOfLines={2} style={type.small}>{text}</Text>}
-        {pill}
-      </View>
-    </Pressable>
+      {!!text && <Text numberOfLines={2} style={type.small}>{text}</Text>}
+      {pill}
+    </MedicineRow>
   );
 }
 
@@ -159,9 +155,6 @@ const s = StyleSheet.create({
   undo: { gap: 10 },
   expired: { gap: 14 },
   soon: { gap: 12 },
-  row: { flexDirection: 'row', gap: 14, alignItems: 'center' },
-  details: { flex: 1, gap: 5 },
-  name: { fontFamily: font.semibold, fontSize: 21, color: color.ink },
   screen: { flex: 1, backgroundColor: color.primary, overflow: 'hidden' },
   circle: { position: 'absolute', alignSelf: 'center', top: 70, width: 480, height: 480, borderRadius: 240,
     backgroundColor: color.primaryLight },

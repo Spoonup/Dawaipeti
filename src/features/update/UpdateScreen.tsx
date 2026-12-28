@@ -1,13 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { card, color, font, type } from '@/core/theme';
+import { card, color, type } from '@/core/theme';
 import { matchByName, parseUpdate, type Update } from '@/features/find/match';
 import { expiryText, isLow, type Medicine, statusOf } from '@/features/medicines/medicine';
-import { Thumb } from '@/features/medicines/parts';
+import { MedicineRow } from '@/features/medicines/parts';
 import { removeMedicine, updateMedicine, useMedicines } from '@/features/medicines/store';
-import { Button, Field, Page, RoundButton } from '@/shared/ui';
+import { BackHeader, Button, Field, Page, Warning } from '@/shared/ui';
 
 type Sent = { text: string; update: Update };
 type Done = { name: string; id?: string; before?: number; after?: number };
@@ -80,7 +80,7 @@ export function UpdateScreen() {
         <View style={s.card} accessibilityLiveRegion="polite">
           <Text accessibilityRole="header" style={type.title}>{done.id ? 'Updated' : 'Removed'}</Text>
           <Text style={type.body}>{done.id ? `${done.name}: ${done.after} left` : `${done.name} is no longer in your peti.`}</Text>
-          {now && isLow(now) && <Text style={[type.body, s.warn]}>Running low. Time to get more.</Text>}
+          {now && isLow(now) && <Warning>Running low. Time to get more.</Warning>}
           <Button title="Done" disabled={busy} onPress={() => router.back()} />
           {done.id && (
             <Button title="Undo" variant="outline" disabled={busy}
@@ -99,9 +99,9 @@ export function UpdateScreen() {
         <>
           <Text accessibilityRole="header" style={type.title}>Which one?</Text>
           {matches.map((x) => (
-            <Pressable key={x.id} accessibilityRole="button" style={s.row} onPress={() => setPicked(x.id)}>
-              <Facts medicine={x} text={`${left(x)}, ${x.expiry ? expiryText(x.expiry) : 'no expiry date'}`} />
-            </Pressable>
+            <MedicineRow key={x.id} medicine={x} height={72} style={s.row} onPress={() => setPicked(x.id)}>
+              <Text style={type.body}>{`${left(x)}, ${x.expiry ? expiryText(x.expiry) : 'no expiry date'}`}</Text>
+            </MedicineRow>
           ))}
           <Button title="Type again" variant="soft" onPress={again} />
         </>
@@ -128,11 +128,11 @@ export function UpdateScreen() {
     return (
       <View style={s.card}>
         <Text accessibilityRole="header" style={type.title}>Is this right?</Text>
-        <View style={s.facts}>
-          <Facts medicine={m} text={change} />
-        </View>
+        <MedicineRow medicine={m} height={72}>
+          <Text style={type.body}>{change}</Text>
+        </MedicineRow>
         {statusOf(m.expiry) === 'expired' && update.action === 'take' && (
-          <Text style={[type.body, s.warn]}>This one has expired. Please don’t take any more of it.</Text>
+          <Warning>This one has expired. Please don’t take any more of it.</Warning>
         )}
         <Button title={update.action === 'remove' ? 'Yes, remove' : 'Yes, update'} disabled={busy} onPress={confirm} />
         <Button title="No, change" variant="soft" disabled={busy} onPress={again} />
@@ -142,12 +142,7 @@ export function UpdateScreen() {
 
   return (
     <Page sheet={color.bg}
-      header={
-        <View style={s.header}>
-          <RoundButton icon="back" label="Back" onPress={() => router.back()} />
-          <Text accessibilityRole="header" style={[type.heading, s.onDark]}>{id ? 'I took one' : 'What changed?'}</Text>
-        </View>
-      }>
+      header={<BackHeader title={id ? 'I took one' : 'What changed?'} onBack={() => router.back()} />}>
       {!id && !done && (
         <>
           <Field label="Type what changed" value={text} onChangeText={setText} onSubmitEditing={send}
@@ -164,27 +159,8 @@ export function UpdateScreen() {
   );
 }
 
-function Facts({ medicine, text }: { medicine: Medicine; text: string }) {
-  return (
-    <>
-      <View style={s.thumb}><Thumb medicine={medicine} height={72} /></View>
-      <View style={s.details}>
-        <Text numberOfLines={3} style={s.name}>{medicine.name}</Text>
-        <Text style={type.body}>{text}</Text>
-      </View>
-    </>
-  );
-}
-
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  onDark: { color: color.surface },
   card: { ...card, padding: 14, gap: 10 },
-  row: { ...card, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 10 },
-  facts: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  thumb: { width: 72 },
-  details: { flex: 1, gap: 4 },
-  name: { fontFamily: font.semibold, fontSize: 19, color: color.ink },
-  warn: { backgroundColor: color.peach, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
+  row: { ...card, padding: 10 },
   said: { alignSelf: 'flex-end', backgroundColor: color.peach, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 },
 });

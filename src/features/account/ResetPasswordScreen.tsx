@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { color, type } from '@/core/theme';
-import { Button, Field, FooterLink, Icon, Page, RoundButton } from '@/shared/ui';
+import { Button, ErrorText, Field, FooterLink, Icon, Page, RoundButton } from '@/shared/ui';
 
 import { useSubmit } from './useSubmit';
 import { emailError } from './validation';
@@ -37,7 +37,7 @@ export function ResetPasswordScreen() {
       {sent ? (
         <>
           <Button title="Send it again" variant="soft" onPress={send} disabled={busy} />
-          {!!error && <Text accessibilityLiveRegion="polite" style={[type.small, { color: color.danger }]}>{error}</Text>}
+          {!!error && <ErrorText>{error}</ErrorText>}
           <View style={s.note}>
             <Icon name="info" size={20} tint={color.primary} />
             <Text style={[type.small, s.noteText]}>Can’t see it? Check your spam folder.</Text>

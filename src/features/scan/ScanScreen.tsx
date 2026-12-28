@@ -83,11 +83,7 @@ export function ScanScreen() {
   const read = async () => {
     const controller = new AbortController();
     request.current = controller;
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-    }, 60_000);
+    const timeout = AbortSignal.timeout(60_000);
     setStep({ at: 'reading' });
     try {
       const token = await idToken();
@@ -95,10 +91,10 @@ export function ScanScreen() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
         body: JSON.stringify({ images: photos.map((p) => p.base64) }),
-        signal: controller.signal,
+        signal: AbortSignal.any([controller.signal, timeout]),
       });
       const body = await res.json().catch(() => ({}));
-      if (controller.signal.aborted && !timedOut) return;
+      if (controller.signal.aborted) return;
       if (!res.ok || !Array.isArray(body.medicines)) {
         setStep({ at: Object.hasOwn(problems, body.error) ? (body.error as Problem) : 'server' });
         return;
@@ -127,10 +123,8 @@ export function ScanScreen() {
         })),
       });
     } catch {
-      if (timedOut) setStep({ at: 'server' });
-      else if (!controller.signal.aborted) setStep({ at: 'offline' });
-    } finally {
-      clearTimeout(timer);
+      // Cancel already went back to the camera; running out of time is the server's fault.
+      if (!controller.signal.aborted) setStep({ at: timeout.aborted ? 'server' : 'offline' });
     }
   };
 

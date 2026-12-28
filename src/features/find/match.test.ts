@@ -75,6 +75,9 @@ test('typed lines', () => {
   assert.deepEqual(parseUpdate('I took Dolo 650'), { action: 'count', name: 'dolo 650' });
   assert.deepEqual(parseUpdate('I can’t find the Digene. Remove it.'), { action: 'remove', name: 'digene' });
   assert.deepEqual(parseUpdate('I threw the Digene away'), { action: 'remove', name: 'digene' });
-  for (const unsure of ['', 'Dolo', 'I didn’t take 2 Dolo', 'don’t remove Dolo', 'I took 0 Dolo'])
+  for (const past of ['I removed the Digene', 'removed Digene', 'deleted Digene', 'I’ve deleted my Digene',
+    'I can’t find the Digene, removed it'])
+    assert.deepEqual(parseUpdate(past), { action: 'remove', name: 'digene' }, past);
+  for (const unsure of ['', 'I didn’t remove Dolo', 'Dolo', 'I didn’t take 2 Dolo', 'don’t remove Dolo', 'I took 0 Dolo'])
     assert.equal(parseUpdate(unsure), null, unsure);
 });

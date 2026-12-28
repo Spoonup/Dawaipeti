@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { card, color, font, type } from '@/core/theme';
 import { Art, Icon, type IconName } from '@/shared/ui';
@@ -65,6 +66,31 @@ export function Thumb({ medicine: m, height }: { medicine: Medicine; height: num
   );
 }
 
+/** A picture beside the name; the children go under the name. Tappable when given onPress. */
+export function MedicineRow({ medicine, height, nameSize = 19, onPress, style, children }: {
+  medicine: Medicine;
+  height: number;
+  nameSize?: number;
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const content = (
+    <>
+      <View style={{ width: height }}><Thumb medicine={medicine} height={height} /></View>
+      <View style={s.details}>
+        <Text numberOfLines={3} style={[s.name, { fontSize: nameSize }]}>{medicine.name}</Text>
+        {children}
+      </View>
+    </>
+  );
+  return onPress ? (
+    <Pressable accessibilityRole="button" style={[s.row, style]} onPress={onPress}>{content}</Pressable>
+  ) : (
+    <View style={[s.row, style]}>{content}</View>
+  );
+}
+
 /** A card in the two-column list, or a narrow one in Home's "Needs attention" row. */
 export function MedicineCard({ medicine: m, small }: { medicine: Medicine; small?: boolean }) {
   const found = usesOf(m);
@@ -90,6 +116,8 @@ export function MedicineCard({ medicine: m, small }: { medicine: Medicine; small
 }
 
 const s = StyleSheet.create({
+  row: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+  details: { flex: 1, gap: 4 },
   pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 20,
     paddingLeft: 8, paddingRight: 10, paddingVertical: 4 },
   pillText: { fontFamily: font.medium, fontSize: 15, flexShrink: 1 },

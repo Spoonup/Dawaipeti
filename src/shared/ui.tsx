@@ -13,6 +13,7 @@ import {
   Text,
   TextInput,
   type TextInputProps,
+  type TextStyle,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -119,6 +120,31 @@ export function RoundButton({ icon, label, onPress, light }: {
       <Icon name={icon} tint={light ? color.ink : color.surface} />
     </Pressable>
   );
+}
+
+/** The back button beside a screen's title, on the coloured top. */
+export function BackHeader({ title, label = 'Back', onBack, titleStyle }: {
+  title: string;
+  label?: string;
+  onBack: () => void;
+  titleStyle?: StyleProp<TextStyle>;
+}) {
+  return (
+    <View style={s.backHeader}>
+      <RoundButton icon="back" label={label} onPress={onBack} />
+      <Text accessibilityRole="header" style={[type.heading, s.backTitle, titleStyle]}>{title}</Text>
+    </View>
+  );
+}
+
+/** A red line under a form. Read out when it appears. */
+export function ErrorText({ children }: { children: ReactNode }) {
+  return <Text accessibilityLiveRegion="polite" style={[type.small, s.errorText]}>{children}</Text>;
+}
+
+/** A tinted box around something to take care about. */
+export function Warning({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
+  return <Text style={[type.body, s.warning, style]}>{children}</Text>;
 }
 
 type ButtonProps = {
@@ -274,6 +300,10 @@ export const s = StyleSheet.create({
   round: { width: 46, height: 46, borderRadius: 23, backgroundColor: color.onPrimarySoft, alignItems: 'center',
     justifyContent: 'center' },
   roundLight: { backgroundColor: color.surface, boxShadow: '0 6px 20px rgba(18,49,46,0.08)' },
+  backHeader: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  backTitle: { flex: 1, color: color.surface },
+  errorText: { color: color.danger },
+  warning: { backgroundColor: color.peach, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
   button: { minHeight: 56, borderRadius: 28, paddingHorizontal: 22, flexDirection: 'row', gap: 10,
     alignItems: 'center', justifyContent: 'center' },
   primary: { backgroundColor: color.primary },

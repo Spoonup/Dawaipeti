@@ -60,17 +60,32 @@ export const photoUri = (name: string) => new File(photos(), name).uri;
 
 export async function addMedicines(items: (Fields & { photoUri?: string })[]) {
   const added: Medicine[] = [];
-  for (const { photoUri: from, ...fields } of items) {
-    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-    let photo: string | null = null;
-    if (from) {
-      photos().create({ idempotent: true, intermediates: true });
-      photo = `${id}.jpg`;
-      await new File(from).copy(new File(photos(), photo));
+  const copies: File[] = [];
+  try {
+    for (const { photoUri: from, ...fields } of items) {
+      const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+      let photo: string | null = null;
+      if (from) {
+        photos().create({ idempotent: true, intermediates: true });
+        photo = `${id}.jpg`;
+        const copy = new File(photos(), photo);
+        copies.push(copy);
+        await new File(from).copy(copy);
+      }
+      added.push({ ...fields, id, photo });
     }
-    added.push({ ...fields, id, photo });
+    await change((list) => [...added, ...list]);
+  } catch (e) {
+    // Nothing was saved, so these copies belong to no medicine; a retry copies them again.
+    for (const copy of copies) {
+      try {
+        if (copy.exists) copy.delete();
+      } catch {
+        // The first error is the one worth reporting.
+      }
+    }
+    throw e;
   }
-  await change((list) => [...added, ...list]);
 }
 
 export const updateMedicine = (id: string, fields: Partial<Fields>) =>

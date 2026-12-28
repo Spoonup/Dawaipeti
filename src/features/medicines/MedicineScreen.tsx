@@ -5,7 +5,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { card, color, font, type } from '@/core/theme';
-import { Art, Button, Page, RoundButton, SwitchRow } from '@/shared/ui';
+import { Art, BackHeader, Button, Page, RoundButton, SwitchRow, Warning } from '@/shared/ui';
 
 import { type Draft, draftErrors, expiryText, isLow, LOW_STOCK, statusOf, toDraft, toFields } from './medicine';
 import { MedicineFields } from './MedicineFields';
@@ -65,12 +65,7 @@ export function MedicineScreen() {
     const cancel = () => setDraft(undefined);
     return (
       <Page sheet={color.bg}
-        header={
-          <View style={s.row}>
-            {back('Cancel', cancel)}
-            <Text accessibilityRole="header" style={[type.heading, s.onDark]}>Edit medicine</Text>
-          </View>
-        }>
+        header={<BackHeader title="Edit medicine" label="Cancel" onBack={cancel} />}>
         <MedicineFields value={draft} onChange={setDraft} errors={errors} />
         <Button title="Save changes" onPress={save} />
         <Button title="Cancel" variant="link" onPress={cancel} />
@@ -81,7 +76,7 @@ export function MedicineScreen() {
   const status = statusOf(m.expiry);
   const facts = [
     [m.quantity === null ? 'Not known' : String(m.quantity), 'left'],
-    [m.expiry ? expiryText(m.expiry).replace(/^(\w{3})\w*/, '$1') : 'Not known', 'expiry'],
+    [m.expiry ? expiryText(m.expiry, 'short') : 'Not known', 'expiry'],
     ...(m.strength ? [[m.strength, 'strength']] : []),
     ...(m.person ? [[m.person, 'only for']] : []),
   ];
@@ -110,14 +105,14 @@ export function MedicineScreen() {
           </View>
         ))}
       </View>
-      {status === 'expired' && <Text style={[type.body, s.warn]}>Don’t take this. Please throw it away.</Text>}
-      {status === 'none' && <Text style={[type.body, s.warn]}>Ask a pharmacist before using it.</Text>}
+      {status === 'expired' && <Warning>Don’t take this. Please throw it away.</Warning>}
+      {status === 'none' && <Warning>Ask a pharmacist before using it.</Warning>}
       <View style={s.keep}>
         <SwitchRow icon="heart" title="Always keep at home" text="Get early alerts" value={!!m.keep} onChange={keep} />
         {isLow(m) && (
-          <Text style={[type.body, s.warn]}>
+          <Warning>
             {m.quantity ? `Only ${m.quantity} left. Time to get more.` : 'None left. Time to get more.'}
-          </Text>
+          </Warning>
         )}
         {m.keep && m.quantity === null && (
           <Text style={type.small}>{`Tap Edit and add how many are left, to be told when ${LOW_STOCK} remain.`}</Text>
@@ -152,9 +147,7 @@ const s = StyleSheet.create({
   // Starts below the back button.
   photo: { width: '100%', height: 200, marginTop: 46 },
   tilt: { transform: [{ rotate: '16deg' }] },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   fill: { flex: 1 },
-  onDark: { color: color.surface },
   // A long name takes the whole line and the pill moves below it.
   title: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   name: { flexShrink: 1 },
@@ -162,7 +155,6 @@ const s = StyleSheet.create({
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   fact: { flexGrow: 1, minWidth: 90, backgroundColor: color.mint, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 12 },
   factValue: { fontFamily: font.semibold, fontSize: 21, color: color.ink },
-  warn: { backgroundColor: color.peach, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
   keep: { ...card, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, gap: 6 },
   bottom: { marginTop: 'auto', gap: 10 },
   actions: { flexDirection: 'row', gap: 10 },

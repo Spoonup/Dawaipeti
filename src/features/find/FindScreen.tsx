@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { card, color, font, type } from '@/core/theme';
 import { statusOf } from '@/features/medicines/medicine';
-import { StatusPill, Thumb } from '@/features/medicines/parts';
+import { MedicineRow, StatusPill } from '@/features/medicines/parts';
 import { useMedicines } from '@/features/medicines/store';
 import { ingredientsOf } from '@/features/medicines/uses';
-import { Button, Chips, EmptyState, Icon, Page } from '@/shared/ui';
+import { Button, Chips, EmptyState, Icon, Page, Warning } from '@/shared/ui';
 
 import { findMedicines, isEmergency, sharedIngredients } from './match';
 
@@ -72,27 +72,23 @@ export function FindScreen() {
           </Text>
           {hidden > 0 && <Text style={type.small}>Medicines prescribed for one person are not suggested.</Text>}
           {sharedIngredients(found).map(({ ingredient, names }) => (
-            <Text key={ingredient} style={[type.body, s.warn]}>
+            <Warning key={ingredient} style={s.warn}>
               <Text style={s.bold}>
                 {`${names.join(' and ')} ${names.length > 2 ? 'all' : 'both'} have ${ingredient.toLowerCase()}. `}
               </Text>
               Don’t take them together. Ask a doctor or pharmacist.
-            </Text>
+            </Warning>
           ))}
           {found.map((m) => (
-            <Pressable key={m.id} accessibilityRole="button" style={s.row}
+            <MedicineRow key={m.id} medicine={m} height={76} style={s.row}
               onPress={() => router.push({ pathname: '/medicine/[id]', params: { id: m.id } })}>
-              <View style={s.thumb}><Thumb medicine={m} height={76} /></View>
-              <View style={s.details}>
-                <Text numberOfLines={3} style={s.name}>{m.name}</Text>
-                <Text style={type.small}>
-                  {[ingredientsOf(m).join(' + ') || m.strength, m.quantity !== null && `${m.quantity} left`]
-                    .filter(Boolean).join(', ')}
-                </Text>
-                {!!m.person && <Text style={[type.small, s.bold]}>{`Only for ${m.person}, as their doctor advised.`}</Text>}
-                <StatusPill status={statusOf(m.expiry)} />
-              </View>
-            </Pressable>
+              <Text style={type.small}>
+                {[ingredientsOf(m).join(' + ') || m.strength, m.quantity !== null && `${m.quantity} left`]
+                  .filter(Boolean).join(', ')}
+              </Text>
+              {!!m.person && <Text style={[type.small, s.bold]}>{`Only for ${m.person}, as their doctor advised.`}</Text>}
+              <StatusPill status={statusOf(m.expiry)} />
+            </MedicineRow>
           ))}
           <Text style={type.small}>Not medical advice. Check the label, and ask a doctor if you’re unsure.</Text>
         </>
@@ -109,9 +105,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 18 },
   input: { flex: 1, minHeight: 54, fontFamily: font.regular, fontSize: 17, color: color.ink },
   urgent: { backgroundColor: color.danger, borderRadius: 24, padding: 18, gap: 12 },
-  warn: { backgroundColor: color.soonBg, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
-  row: { ...card, flexDirection: 'row', gap: 14, alignItems: 'center', padding: 10 },
-  thumb: { width: 76 },
-  details: { flex: 1, gap: 4 },
-  name: { fontFamily: font.semibold, fontSize: 19, color: color.ink },
+  warn: { backgroundColor: color.soonBg, borderRadius: 18, paddingVertical: 12 },
+  row: { ...card, padding: 10 },
 });
